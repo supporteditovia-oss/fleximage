@@ -4434,6 +4434,43 @@ function buildTextToImagePrompt(userPrompt, options = {}) {
  * Priority: scene guard + celebrity cards + user request (never truncated first).
  * Drop optional suffix/literal if needed to stay under OneShot's 3000-char limit.
  */
+/**
+ * 2+ photos de PERSONNES + « avec mon pote / ma copine… dans une <voiture> » :
+ * il faut mettre les DEUX personnes dans la voiture nommée (pas seulement la 1re).
+ */
+const COMPANION_RE =
+  /\b(pote|potes|poto|ami|amis|amie|amies|copain|copains|copine|copines|frere|freres|soeur|soeurs|cousin|cousine|collegue|equipe|pere|papa|mere|maman|femme|mari|mec|gars|friend|friends|buddy|bro|mate|brother|sister|boyfriend|girlfriend|wife|husband|amigo|amiga|hermano|hermana|novio|novia|nous\s+deux|us\s+two|ensemble|together|juntos)\b/;
+
+function isTwoPeopleInCarPrompt(userPrompt, referenceImageCount) {
+  if (Math.max(0, Number(referenceImageCount) || 0) < 2) return false;
+  const raw = String(userPrompt || "");
+  if (!raw.trim()) return false;
+  const text = normalizePromptText(raw);
+  if (!COMPANION_RE.test(text)) return false;
+  if (isPersonSwapPrompt(raw) || isMotorcycleRidePrompt(raw)) return false;
+  if (!isVehicleDriverPrompt(raw)) return false;
+  const spec = parseVehicleSpec(raw);
+  return Boolean(spec && spec.hasVehicle);
+}
+
+function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
+  const refs = Math.max(2, Number(options.referenceImageCount) || 2);
+  const spec = parseVehicleSpec(userPrompt);
+  const car = (spec && spec.label) || "the exact car named by the user";
+  const user = String(userPrompt || "").trim().slice(0, 600);
+  return (
+    `TWO PEOPLE IN ONE CAR (absolute priority). Image 1 = person A. Image 2 = person B. ` +
+    `Create ONE new photorealistic photo showing BOTH person A AND person B together inside a ${car}. ` +
+    `BOTH faces must be clearly visible and recognizable: person A at the driver's seat, person B in the passenger seat right next to them, both seated naturally with hips on the seats, seatbelts optional, upper bodies turned slightly toward the camera. ` +
+    `NEVER leave out either person, NEVER merge them into one, NEVER duplicate one person, exactly TWO people (no extra passengers). ` +
+    `IDENTITY LOCK: keep each person's exact face, hairstyle, skin tone, beard and age from their own photo (A from image 1, B from image 2) — do not swap or blend their faces. ` +
+    `CAR LOCK: the car is EXACTLY a ${car} — correct body shape, headlights, grille, wheels and the authentic factory interior of that exact model. FORBIDDEN: any other brand or model than that exact car (never Porsche, Ferrari, McLaren or a generic supercar instead). ` +
+    `${refs > 2 ? "Images beyond the 2nd are car/style references only, never extra people. " : ""}` +
+    `REALISM: real smartphone/DSLR photo, natural light and shadows on faces and car, natural skin pores and micro-imperfections, real hair strands, sharp eyes, consistent perspective, no plastic skin, no beauty filter, no gibberish text on plates or logos. ` +
+    `User request: ${user}`
+  );
+}
+
 function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   const referenceImageCount = Math.max(0, Number(options.referenceImageCount) || 0);
   if (referenceImageCount === 0) {
@@ -4506,6 +4543,9 @@ function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   const fullRewrite = isFullSceneRewritePrompt(userPrompt);
   const cleaned = sanitizeUserPrompt(userPrompt);
   if (!cleaned) return cleaned;
+  if (isTwoPeopleInCarPrompt(userPrompt, referenceImageCount)) {
+    return buildTwoPeopleInCarPrompt(userPrompt, { referenceImageCount });
+  }
 
   if (isStairEditPrompt(userPrompt)) {
     return buildStairClosedSlabPrompt(userPrompt);
@@ -5244,6 +5284,7 @@ function buildFacialHairHardRetryPrompt(finalPrompt) {
 module.exports = {
   buildTextToImagePrompt,
   buildIdentityPreservingPrompt,
+  isTwoPeopleInCarPrompt,
   buildBuiltinTemplateFaceSwapPrompt,
   buildBuiltinTemplateFaceSwapWithOutfitPrompt,
   expandImageEditUserRequest,
