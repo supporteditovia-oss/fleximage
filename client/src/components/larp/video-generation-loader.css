@@ -366,13 +366,25 @@
   flex: 0 1 auto;
   border-radius: 14px;
   overflow: hidden;
+  isolation: isolate;
+  contain: paint;
   background: #0d0a06;
   box-shadow:
-    0 0 0 1px rgba(233, 201, 121, 0.3),
     0 0 0 6px rgba(0, 0, 0, 0.55),
     0 0 0 7px rgba(233, 201, 121, 0.1),
     0 30px 80px -20px rgba(0, 0, 0, 0.9),
     0 0 90px -10px rgba(233, 201, 121, 0.28);
+}
+
+/* Contour doré posé PAR-DESSUS le cadre : toujours complet, jamais rogné. */
+.lx-vid-loader__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(233, 201, 121, 0.3);
+  pointer-events: none;
+  z-index: 6;
 }
 
 .lx-vid-loader__media,

@@ -1230,7 +1230,17 @@ export function VoiceStudioMock({ guestFunnel = false }: VoiceStudioMockProps) {
         setResultGenerationId(result.generation.id);
         void queryClient.invalidateQueries({ queryKey: currentPlanQueryRoot });
         void queryClient.invalidateQueries({ queryKey: voiceHistoryQueryKey });
-        await playResultAudio(result.audioUrl, result.generation.id);
+        // Pas de lecture automatique : le client appuie sur Lecture (évite un son surprise).
+        stopPreview();
+        setPlaybackCurrentSec(0);
+        setPlaybackDurationSec(0);
+        setPlaying(false);
+        setReadyToPlay(true);
+        try {
+          shareBlobRef.current = await fetchVoiceBlob(result.audioUrl, result.generation.id);
+        } catch {
+          /* le partage retentera le téléchargement */
+        }
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Génération vocale impossible.";
