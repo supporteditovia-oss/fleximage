@@ -201,18 +201,45 @@ async function uploadInputVideoToR2(userId, dataUrl) {
   return uploadToR2(key, buffer, contentType);
 }
 
+/** Limites d'upload : taille par image et nombre max (anti-abus / coûts). */
+const INPUT_IMAGE_MAX_BYTES = 15 * 1024 * 1024;
+const INPUT_IMAGE_MAX_COUNT = 6;
+
+/**
+ * Détecte le VRAI type d'image par sa signature binaire (ignore le type déclaré
+ * par le navigateur). Seuls JPEG, PNG et WebP sont acceptés : pas de SVG, HTML, etc.
+ */
+function sniffInputImageType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return { contentType: "image/jpeg", ext: "jpg" };
+  }
+  if (buffer[0] === 0x89 && buffer.toString("ascii", 1, 4) === "PNG") {
+    return { contentType: "image/png", ext: "png" };
+  }
+  if (
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return { contentType: "image/webp", ext: "webp" };
+  }
+  return null;
+}
+
 async function uploadInputImagesToR2(userId, images) {
   if (!images || images.length === 0) return [];
 
+  const list = images.slice(0, INPUT_IMAGE_MAX_COUNT);
   const uploaded = await Promise.all(
-    images.map(async (dataUrl, i) => {
-      const match = String(dataUrl).match(/^data:(image\/[\w+.-]+);base64,([\s\S]+)$/);
+    list.map(async (dataUrl, i) => {
+      const match = String(dataUrl).match(/^data:image\/[\w+.-]+;base64,([\s\S]+)$/);
       if (!match) return null;
-      const contentType = match[1];
-      const buffer = Buffer.from(match[2], "base64");
-      const ext = contentType.split("/")[1] || "jpg";
-      const key = `inputs/${userId}/${Date.now()}-${i}.${ext}`;
-      return uploadToR2(key, buffer, contentType);
+      const buffer = Buffer.from(match[1], "base64");
+      if (buffer.length === 0 || buffer.length > INPUT_IMAGE_MAX_BYTES) return null;
+      const sniffed = sniffInputImageType(buffer);
+      if (!sniffed) return null;
+      const key = `inputs/${userId}/${Date.now()}-${i}.${sniffed.ext}`;
+      return uploadToR2(key, buffer, sniffed.contentType);
     }),
   );
 
