@@ -197,7 +197,7 @@ function TemplateSlideContent({
                 <img
                   src={other.demoAfterUrl ?? other.previewUrl ?? ""}
                   alt=""
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               </button>

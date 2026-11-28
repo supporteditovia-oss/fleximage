@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { FeedTemplate } from "@/hooks/use-template-feed";
+import { preloadImages } from "@/lib/image-preload";
 import type { ModelesCategorySlug } from "@/lib/modeles-categories";
 import { Sparkles } from "lucide-react";
 import "./modeles-catalog.css";
@@ -33,7 +34,7 @@ function CatalogCard({
         <img
           src={imageSrc}
           alt=""
-          loading="lazy"
+          loading="eager"
           decoding="async"
           draggable={false}
         />
@@ -59,6 +60,10 @@ export function ModelesCatalogGrid({
     if (items.length > 0) return null;
     return "Nouveaux modèles exclusifs LuxeFlexIA en cours de production pour cette catégorie.";
   }, [items.length]);
+
+  useEffect(() => {
+    preloadImages(items.map((t) => t.demoAfterUrl ?? t.previewUrl));
+  }, [items]);
 
   if (emptyMessage) {
     return (

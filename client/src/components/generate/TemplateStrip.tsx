@@ -69,7 +69,7 @@ export function TemplateStrip({ variant = "compact" }: TemplateStripProps) {
               onClick={openCatalog}
               aria-label={template.name}
             >
-              <img src={template.previewUrl ?? ""} alt="" loading="lazy" />
+              <img src={template.previewUrl ?? ""} alt="" loading="eager" />
             </button>
           ))}
         </div>
@@ -114,7 +114,7 @@ export function TemplateStrip({ variant = "compact" }: TemplateStripProps) {
             onClick={openCatalog}
             aria-label={template.name}
           >
-            <img src={template.previewUrl ?? ""} alt="" loading="lazy" />
+            <img src={template.previewUrl ?? ""} alt="" loading="eager" />
             <span className="tpl-strip-entry__name">{template.name}</span>
           </button>
         ))}

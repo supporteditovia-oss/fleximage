@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { preloadImages } from "@/lib/image-preload";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
@@ -90,6 +91,11 @@ export function OutfitPickerModal({
     setSelectedId(null);
     setConfirmOutfit(null);
   }, [gender]);
+
+  // Tenues déjà en cache dès l'arrivée sur la page : affichage immédiat, sans délai.
+  useEffect(() => {
+    preloadImages(outfits.map((o) => o.imagePath));
+  }, [outfits]);
 
   const handlePick = (outfit: BuiltinOutfit) => {
     setSelectedId(outfit.id);
@@ -190,7 +196,7 @@ export function OutfitPickerModal({
                       <img
                         src={outfit.imagePath}
                         alt={outfit.name}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                       />
                     </div>
