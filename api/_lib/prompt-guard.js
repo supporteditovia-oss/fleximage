@@ -4520,8 +4520,11 @@ function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
     "DOORS: all doors are CLOSED. No open-door warning, no ajar icon, no red door highlight on any screen; " +
     "the car graphic on the instrument cluster shows every door closed. " +
     "SEAT SIDE: left-hand drive as sold in France — the driver sits on the LEFT, behind the steering wheel; the passenger seat is on the right. " +
-    "SHOT: a stylish photorealistic photo, NOT a selfie — framed as taken by a friend from the back seat or from outside through the windshield, " +
-    "cinematic natural light, the full interior visible, the person naturally posed. " +
+    "CAMERA: a real smartphone fixed on a windshield/dashboard phone mount, pointing back into the cabin: " +
+    "wide-angle phone lens, the driver AND the rear seats or rear of the cabin visible, the person's body in the seat, legs and feet may be cut off. " +
+    "LOOK: candid amateur smartphone photo, like a real phone shot — natural daylight, slight wide-angle edge distortion, " +
+    "natural sensor noise, not a studio, not a magazine ad, not HDR, not over-sharpened, no perfect symmetry, no cinematic grading. " +
+    "The person is relaxed, natural posture, not posing for a studio. " +
     "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
     `User request: ${user}`
   );
