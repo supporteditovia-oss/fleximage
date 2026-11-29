@@ -14,3 +14,12 @@ test("1 seule photo ou sans ami : comportement inchangé", () => {
   assert.equal(pg.isTwoPeopleInCarPrompt("mets moi avec mon pote dans une Lamborghini SVJ", 1), false);
   assert.equal(pg.isTwoPeopleInCarPrompt("mets moi dans une Lamborghini SVJ", 2), false);
 });
+
+test("« mets-moi dans un Urus » : Lamborghini Urus, deux mains, portes fermées, habitacle remplacé", () => {
+  const out = pg.buildIdentityPreservingPrompt("mets moi dans un Urus", { referenceImageCount: 1 });
+  assert.match(out, /^PHOTO EDIT — PERSON IN A NAMED CAR/);
+  assert.match(out, /EXACTLY a Lamborghini Urus/);
+  assert.match(out, /exactly two hands/);
+  assert.match(out, /all doors are CLOSED/);
+  assert.match(out, /REPLACE the whole car interior/);
+});

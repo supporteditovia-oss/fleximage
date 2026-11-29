@@ -2226,6 +2226,9 @@ function parseVehicleSpec(prompt) {
   ) {
     label = "Lamborghini Aventador SVJ";
   }
+  if (names.includes("urus") && !/\b(lamborghini|lambo)\b/.test(text)) {
+    label = "Lamborghini Urus";
+  }
   if (names.includes("rs3") && !/\burus\b/.test(text)) {
     label = /\baudi\b/.test(text) ? "Audi RS3" : "Audi RS3 sportback";
   }
@@ -4471,6 +4474,59 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
   );
 }
 
+/** Une personne au volant d'une voiture NOMMÉE (ex. « mets-moi dans un Urus »). */
+function isDriverInNamedCarPrompt(userPrompt, referenceImageCount = 0) {
+  if (Math.max(0, Number(referenceImageCount) || 0) < 1) return false;
+  const raw = String(userPrompt || "");
+  if (!raw.trim()) return false;
+  if (isPersonSwapPrompt(raw) || isMotorcycleRidePrompt(raw) || isMotorcycleReplacePrompt(raw)) return false;
+  if (isVehicleCockpitRefinePrompt(raw) || isVehicleReplacePrompt(raw) || isAddVehiclesToScenePrompt(raw)) return false;
+  // Autres parcours spécialisés (habitacle à remplacer, scène, tenue, véhicule de fond, fictif…) : on ne touche pas.
+  if (
+    isCockpitInteriorReplacePrompt(raw) ||
+    isLifestyleRelocatePrompt(raw) ||
+    isExteriorTrafficReplacePrompt(raw) ||
+    isOutfitWearPrompt(raw) ||
+    isVehicleBehindSubjectPrompt(raw) ||
+    isFictionalVehiclePrompt(raw) ||
+    isFacialHairPrompt(raw) ||
+    isPersonSwapPrompt(raw)
+  ) {
+    return false;
+  }
+  if (!isVehicleDriverPrompt(raw)) return false;
+  const spec = parseVehicleSpec(raw);
+  return Boolean(spec && spec.hasVehicle && spec.names && spec.names.length > 0);
+}
+
+/**
+ * Consigne courte et sans contradictions : remplace TOUTE la cabine de la photo
+ * source par celle de la voiture demandée, deux mains réalistes, portes fermées,
+ * conducteur côté gauche (France), cadrage « photo stylée » (pas de selfie).
+ */
+function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
+  const spec = parseVehicleSpec(userPrompt);
+  const car = (spec && spec.label) || "the named car";
+  const user = String(userPrompt || "").trim().slice(0, 600);
+  return (
+    "PHOTO EDIT — PERSON IN A NAMED CAR (absolute priority). " +
+    "The person from image 1 is the driver: keep their exact face, hair, beard, skin tone and body. " +
+    `CAR LOCK: the vehicle is EXACTLY a ${car}. REPLACE the whole car interior of the source photo ` +
+    `(dashboard, steering wheel, screens, seats, trim) with the authentic factory interior of the ${car}. ` +
+    "Any car interior visible in the source photo belongs to another car and must disappear. " +
+    `FORBIDDEN: any other brand or model (no Mercedes, BMW, Audi, Porsche, Range Rover, generic SUV) — only the ${car}. ` +
+    "HANDS: exactly two hands, each attached to its arm, resting naturally on the steering wheel (9 and 3 o'clock) or on the lap. " +
+    "No hand inside or through the steering wheel, no extra hands or fingers. " +
+    "DOORS: all doors are CLOSED. No open-door warning, no ajar icon, no red door highlight on any screen; " +
+    "the car graphic on the instrument cluster shows every door closed. " +
+    "SEAT SIDE: left-hand drive as sold in France — the driver sits on the LEFT, behind the steering wheel; the passenger seat is on the right. " +
+    "SHOT: a stylish photorealistic photo, NOT a selfie — framed as taken by a friend from the back seat or from outside through the windshield, " +
+    "cinematic natural light, the full interior visible, the person naturally posed. " +
+    "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
+    `User request: ${user}`
+  );
+}
+
 function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   const referenceImageCount = Math.max(0, Number(options.referenceImageCount) || 0);
   if (referenceImageCount === 0) {
@@ -4545,6 +4601,9 @@ function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   if (!cleaned) return cleaned;
   if (isTwoPeopleInCarPrompt(userPrompt, referenceImageCount)) {
     return buildTwoPeopleInCarPrompt(userPrompt, { referenceImageCount });
+  }
+  if (isDriverInNamedCarPrompt(userPrompt, referenceImageCount)) {
+    return buildDriverInNamedCarPrompt(userPrompt, { referenceImageCount });
   }
 
   if (isStairEditPrompt(userPrompt)) {
