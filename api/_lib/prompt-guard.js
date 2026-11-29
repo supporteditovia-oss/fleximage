@@ -4464,15 +4464,32 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
   return (
     `TWO PEOPLE IN ONE CAR (absolute priority). Image 1 = person A. Image 2 = person B. ` +
     `Create ONE new photorealistic photo showing BOTH person A AND person B together inside a ${car}. ` +
-    `BOTH faces must be clearly visible and recognizable: person A at the driver's seat, person B in the passenger seat right next to them, both seated naturally with hips on the seats, seatbelts optional, upper bodies turned slightly toward the camera. ` +
+    `BOTH faces must be clearly visible and recognizable: person A in the DRIVER seat (left-hand drive, France) holds the phone and is large in the foreground; ` +
+    `person B sits in the passenger seat beside them, a little further from the lens, smiling at the camera, both seated naturally, seatbelts optional. ` +
     `NEVER leave out either person, NEVER merge them into one, NEVER duplicate one person, exactly TWO people (no extra passengers). ` +
     `IDENTITY LOCK: keep each person's exact face, hairstyle, skin tone, beard and age from their own photo (A from image 1, B from image 2) — do not swap or blend their faces. ` +
     `CAR LOCK: the car is EXACTLY a ${car} — correct body shape, headlights, grille, wheels and the authentic factory interior of that exact model. FORBIDDEN: any other brand or model than that exact car (never Porsche, Ferrari, McLaren or a generic supercar instead). ` +
     `${refs > 2 ? "Images beyond the 2nd are car/style references only, never extra people. " : ""}` +
-    `REALISM: real smartphone/DSLR photo, natural light and shadows on faces and car, natural skin pores and micro-imperfections, real hair strands, sharp eyes, consistent perspective, no plastic skin, no beauty filter, no gibberish text on plates or logos. ` +
+    `DOORS: all doors closed, no open-door warning or red door icon on any screen. ` +
+    CAR_SELFIE_SHOT +
+    `REALISM: natural skin pores and micro-imperfections, real hair strands, sharp eyes, consistent perspective, no plastic skin, no gibberish text on plates or logos. ` +
     `User request: ${user}`
   );
 }
+
+/**
+ * Cadrage « selfie voiture » réaliste (référence : vrais selfies clients, caméra
+ * avant tenue à bout de bras, visage en gros plan, habitacle derrière).
+ */
+const CAR_SELFIE_SHOT =
+  "SHOT (copy this exact style): a real handheld smartphone FRONT-CAMERA SELFIE taken by the person sitting in the car. " +
+  "The phone is held at arm's length, close, at chest-to-face height, slightly below eye level and tilted slightly up; " +
+  "the phone itself is NOT visible, only the arm/shoulder entering from the lower edge of the frame. " +
+  "Close framing: face and shoulders large in the foreground; behind them the roof headliner, pillars, seat headrests and side windows. " +
+  "The person looks straight into the camera with a relaxed natural expression (light smile or neutral). " +
+  "Wide-angle front camera: slight perspective distortion near the edges, the face a bit larger because it is closest to the lens. " +
+  "LOOK: an ordinary real phone photo posted on social media — natural daylight from the windows, mild sensor noise, slight softness, " +
+  "realistic exposure; NOT a studio shot, NOT an advertisement, NOT HDR, NOT over-sharpened, NOT cinematic, no perfect symmetry, no beauty filter. ";
 
 /** Une personne au volant d'une voiture NOMMÉE (ex. « mets-moi dans un Urus »). */
 function isDriverInNamedCarPrompt(userPrompt, referenceImageCount = 0) {
@@ -4515,16 +4532,15 @@ function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
     `(dashboard, steering wheel, screens, seats, trim) with the authentic factory interior of the ${car}. ` +
     "Any car interior visible in the source photo belongs to another car and must disappear. " +
     `FORBIDDEN: any other brand or model (no Mercedes, BMW, Audi, Porsche, Range Rover, generic SUV) — only the ${car}. ` +
-    "HANDS: exactly two hands, each attached to its arm, resting naturally on the steering wheel (9 and 3 o'clock) or on the lap. " +
-    "No hand inside or through the steering wheel, no extra hands or fingers. " +
+    "PEOPLE: ONLY the person from image 1 is in the car. NO other people anywhere — no passenger, nobody in the back seats, no faces in the windows. " +
+    "HANDS: exactly two hands — one arm is stretched toward the camera holding the phone (phone out of frame); " +
+    "the other hand rests naturally (on the lap, on the gear selector or low on the steering wheel). " +
+    "Never both hands gripping the wheel, no hand inside or through the steering wheel, no extra hands or fingers. " +
     "DOORS: all doors are CLOSED. No open-door warning, no ajar icon, no red door highlight on any screen; " +
     "the car graphic on the instrument cluster shows every door closed. " +
-    "SEAT SIDE: left-hand drive as sold in France — the driver sits on the LEFT, behind the steering wheel; the passenger seat is on the right. " +
-    "CAMERA: a real smartphone fixed on a windshield/dashboard phone mount, pointing back into the cabin: " +
-    "wide-angle phone lens, the driver AND the rear seats or rear of the cabin visible, the person's body in the seat, legs and feet may be cut off. " +
-    "LOOK: candid amateur smartphone photo, like a real phone shot — natural daylight, slight wide-angle edge distortion, " +
-    "natural sensor noise, not a studio, not a magazine ad, not HDR, not over-sharpened, no perfect symmetry, no cinematic grading. " +
-    "The person is relaxed, natural posture, not posing for a studio. " +
+    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat, the steering wheel in front of them, partly visible at the edge of the frame. " +
+    "The cabin is the correct way round: no mirrored interior, no rear-view mirror behind the person. " +
+    CAR_SELFIE_SHOT +
     "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
     `User request: ${user}`
   );
