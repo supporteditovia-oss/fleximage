@@ -523,6 +523,7 @@ module.exports = async function handler(req, res) {
             buildIdentityPreservingPrompt(effectivePrompt, {
               referenceImageCount: imageUrls.length,
               subjectPoseBlock: subjectPoseBlockWithCatalog,
+              feetVisible: subjectAnalysis?.feet_visible,
             }),
             effectivePrompt,
           );

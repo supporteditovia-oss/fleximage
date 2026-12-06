@@ -6,14 +6,15 @@
 const ANALYSIS_TIMEOUT_MS = 14_000;
 
 const ANALYSIS_SCHEMA_HINT = `Return ONLY valid JSON with these keys (strings, concise English values):
-subject_presentation, apparent_age, outfit_style, pose_direction, mood, activity, location_context, camera_style
+subject_presentation, apparent_age, outfit_style, pose_direction, mood, activity, location_context, camera_style, feet_visible
 
 Rules:
 - Infer from the reference photo AND scene/prompt context.
 - Describe presentation, styling, attitude and pose direction only.
 - NEVER instruct to change identity, face, skin tone, hair, apparent age or body proportions.
 - Avoid stereotypes, caricature and sexualization.
-- camera_style should imply friend-taken smartphone: slight grain, imperfect framing, natural perspective.`;
+- camera_style should imply friend-taken smartphone: slight grain, imperfect framing, natural perspective.
+- feet_visible: "yes" if the person's feet or shoes are visible inside the reference photo frame, "no" if the photo is cropped above the feet or the feet are hidden, "unknown" if there is no photo.`;
 
 function getVisionApiKey() {
   return (
@@ -173,8 +174,16 @@ function normalizeAnalysis(raw = {}) {
       "camera_style",
       "friend-taken smartphone photo, slight grain, imperfect framing, natural skin pores",
     ),
+    feet_visible: normalizeFeetVisible(raw.feet_visible),
     source: raw.source || "heuristic",
   };
+}
+
+function normalizeFeetVisible(v) {
+  const t = String(v || "").trim().toLowerCase();
+  if (/^(yes|true|oui|visible)/.test(t)) return "yes";
+  if (/^(no|false|non|hidden|cropped)/.test(t)) return "no";
+  return "unknown";
 }
 
 function heuristicAnalysis(userPrompt = "", sceneContext = "") {

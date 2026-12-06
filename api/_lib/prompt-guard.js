@@ -4491,6 +4491,44 @@ const CAR_SELFIE_SHOT =
   "LOOK: an ordinary real phone photo posted on social media — natural daylight from the windows, mild sensor noise, slight softness, " +
   "realistic exposure; NOT a studio shot, NOT an advertisement, NOT HDR, NOT over-sharpened, NOT cinematic, no perfect symmetry, no beauty filter. ";
 
+/**
+ * Bouton « Ajouter un outfit » : photo 1 = vraie photo à retoucher, photo 2 = tenue.
+ * Seuls les vêtements changent ; pose/cadrage figés ; chaussures seulement si les
+ * pieds sont visibles sur la photo 1 (feet_visible de l'analyse vision).
+ */
+const OUTFIT_SNIPPET_RE = /remplace\s+ma\s+tenue\s+par\s+l['’]?\s*image\s*2/i;
+
+function isOutfitFromRefEditPrompt(userPrompt, referenceImageCount = 0) {
+  if (Math.max(0, Number(referenceImageCount) || 0) < 2) return false;
+  const raw = String(userPrompt || "");
+  if (!raw.trim()) return false;
+  if (isMotorcycleRidePrompt(raw) || isMotorcycleReplacePrompt(raw)) return false;
+  return OUTFIT_SNIPPET_RE.test(raw) || isOutfitFromReferencePrompt(raw);
+}
+
+function buildOutfitFromRefEditPrompt(userPrompt, options = {}) {
+  const feet = String(options.feetVisible || "unknown").toLowerCase();
+  const user = String(userPrompt || "").trim().slice(0, 600);
+  const shoes =
+    feet === "no"
+      ? "SHOES: the feet are NOT visible in image 1, so do NOT add any shoes. Ignore the shoes of image 2 completely: no shoes anywhere in the image, never floating or pasted shoes. "
+      : feet === "yes"
+        ? "SHOES: the feet are visible in image 1 — put the shoes from image 2 ON those feet, in exactly the same foot position. Never place shoes anywhere else in the image. "
+        : "SHOES: only if the person's feet are visible inside image 1, put the image-2 shoes on those feet; if the feet are cropped out, do NOT add shoes. Never floating or pasted shoes. ";
+  return (
+    "OUTFIT EDIT — ONLY THE CLOTHES CHANGE (absolute priority). Image 1 = the real photo to edit. Image 2 = clothing reference ONLY. " +
+    "POSE & FRAME LOCK: the result is image 1 with only the clothes changed — identical pose, arm and hand positions, hand gestures, head angle, body position, " +
+    "camera angle, crop, framing, mirror, background and lighting. Do not move, re-pose, zoom out, extend or re-frame anything; do not create a new photo. " +
+    "IDENTITY LOCK: the same person — exact face, hair, beard, skin tone and body build from image 1. Never use the catalog model face, hair, body or pose from image 2. " +
+    "CLOTHES: dress the person in the top/jacket and trousers from image 2, fitted naturally to their body and pose, realistic fabric folds, lighting matched to image 1. " +
+    "Only dress body parts that are visible in image 1. Keep the phone and anything held in the hands exactly as in image 1. Remove all retail tags and price labels. " +
+    shoes +
+    "ACCESSORIES: a bag or jewelry from image 2 only if it can be worn on a visible body part; never floating objects. " +
+    "REALISM: photoreal, natural fabric texture, natural skin, no plastic look, no added text. " +
+    `User request: ${user}`
+  );
+}
+
 /** Une personne au volant d'une voiture NOMMÉE (ex. « mets-moi dans un Urus »). */
 function isDriverInNamedCarPrompt(userPrompt, referenceImageCount = 0) {
   if (Math.max(0, Number(referenceImageCount) || 0) < 1) return false;
@@ -4618,6 +4656,9 @@ function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   const fullRewrite = isFullSceneRewritePrompt(userPrompt);
   const cleaned = sanitizeUserPrompt(userPrompt);
   if (!cleaned) return cleaned;
+  if (isOutfitFromRefEditPrompt(userPrompt, referenceImageCount)) {
+    return buildOutfitFromRefEditPrompt(userPrompt, { feetVisible: options.feetVisible });
+  }
   if (isTwoPeopleInCarPrompt(userPrompt, referenceImageCount)) {
     return buildTwoPeopleInCarPrompt(userPrompt, { referenceImageCount });
   }
