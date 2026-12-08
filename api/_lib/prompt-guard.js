@@ -37,9 +37,20 @@ const HUMAN_PHOTOREAL_CLARIFIER =
   " (HUMAN REALISM: natural skin pores + micro-imperfections + slight asymmetry; real hair strands; real eyes/teeth/shadows. " +
   "FORBIDDEN: plastic/waxy/over-smoothed doll skin, beauty-filter glow, perfect symmetry. Background people must look equally real.)";
 
+/**
+ * Écrans : contenu normal (carte, musique, compteurs), jamais de page d'état du véhicule.
+ * Formulé positivement : répéter « porte ouverte en rouge » faisait apparaître l'icône.
+ */
+const VEHICLE_SCREENS_RULE =
+  "SCREENS (only if a screen is visible): the centre screen shows a navigation map or the music player and the instrument cluster shows the speed and rev dials. ";
+
+/** Selfies voiture : aucun écran visible, donc aucune consigne d'écran (sinon l'icône atterrit sur le siège). */
+const SEAT_MATERIALS_RULE =
+  "SEATS AND TRIM: only real leather, Alcantara, carbon and stitching, with the brand logo stitched on the headrest when the model has one; " +
+  "seats, headrests and door panels carry no printed symbols, pictograms or stickers. ";
+
 const VEHICLE_STATE_CLARIFIER =
-  " (VEHICLE STATE: physical doors closed ⇒ white car graphic on EVERY screen shows ALL doors closed — no red open-door, no ajar icon, no contradictory 'door open' text. " +
-  "Red highlight ONLY if that exact door is visibly open in the photo. " +
+  " (VEHICLE STATE: " + VEHICLE_SCREENS_RULE +
   "If the shot is a stationary posed photo, speed/gauges default to 0 / Parked unless driving was explicitly requested. All displays must agree with the visible physical state.)";
 
 const MONEY_REALISM_CLARIFIER =
@@ -574,14 +585,12 @@ const DASHBOARD_GAUGE_CLARIFIER =
  * Keep SHORT — this string is PREPENDED first so it never loses the 2900-char cut.
  */
 const DOOR_STATUS_CLARIFIER =
-  " (DOOR STATUS LOCK — CRITICAL #1: Look at cluster/MMI screens showing the white top-down car outline. " +
-  "If physical doors look CLOSED → EVERY door on that white car graphic must be CLOSED (no red, no ajar, no highlighted door, no open-door icon, no 'door open' text). " +
-  "Red open-door highlight is ONLY allowed when that SAME door is visibly open in the photo (e.g. left door ajar). " +
-  "Default for driver/Urus/any cabin selfie: ALL doors CLOSED on the graphic AND physically. Never invent contradictory door alerts.)";
+  " (SCREEN CONTENT LOCK — CRITICAL #1: " + VEHICLE_SCREENS_RULE +
+  "Any status or warning page visible on a screen of the source photo is replaced by the navigation map.)";
 
 /** Ultra-short front-load — survives truncation; prepended before every other lock on cabin edits. */
 const DOOR_CLOSED_FRONT_LOCK =
-  "DOORS CLOSED LOCK (absolute priority): physical doors shut ⇒ white car outline on ALL screens shows ALL doors closed — ZERO red open-door highlights. ";
+  "DOORS CLOSED LOCK (absolute priority): " + VEHICLE_SCREENS_RULE;
 
 /** Intact real SUV cabin — stops burnt/missing rear glass and broken roof pillars. */
 const CABIN_STRUCTURE_CLARIFIER =
@@ -763,16 +772,16 @@ const COCKPIT_INTERIOR_REPLACE_GUARD =
   "Replace ONLY the cabin/interior materials and OEM parts of the uploaded driver photo — authentic factory cockpit of the named vehicle (brand + model + generation/chassis + trim). " +
   "Transform: dashboard, instrument cluster, center screens, console, shifter, seats, door trims, vents, wheel rim design and center badge — but KEEP the steering wheel turned exactly as in the upload (same rotation angle). " +
   "BODY POSE LOCK (absolute): freeze the ENTIRE driver body exactly as the upload — same leg positions (left foot on dashboard/console if present, same knee height and angle), feet, hips, bag/straps on lap, pants, jacket, hands on wheel, head, crop. User asked interior ONLY — NEVER move, straighten, lower, or repose any limb. " +
-  "DOOR UI LOCK: if every physical door looks CLOSED, ALL screens (cluster + MMI/virtual cockpit) must show ALL doors closed on the white top-down car graphic — ZERO red open-door highlights, ZERO copied open-door warnings from the source Peugeot/Renault/generic cluster. " +
+  "SCREEN CONTENT LOCK: " + VEHICLE_SCREENS_RULE + "Any status or warning page copied from the source cluster is replaced by the navigation map. " +
   "WINDSHIELD TRAFFIC LOCK: freeze ALL exterior vehicles through the windshield — same cars in the same lanes (never delete/remove a gray/white/red car ahead). " +
   "FULL MATERIAL SWAP: user-requested leather/carbon/Alcantara/ambient light must appear on wheel, seats, trim — NOT a screens-only reskin. " +
   "FROZEN unless asked: road/traffic/sky through the windshield, driver hands, crop, camera angle, exterior daylight, CarPlay/music layout unless part of authentic target OEM UI. " +
-  "FORBIDDEN: pasting the named car as a ghost on the road outside, removing traffic cars, screens-only 'Vehicle Status' overlay, toy on dashboard, keeping Peugeot wheel/badge/plastics, hybrid cockpit from two brands, moving legs, inventing open-door alerts while doors are shut. " +
+  "FORBIDDEN: pasting the named car as a ghost on the road outside, removing traffic cars, screens-only 'Vehicle Status' overlay, toy on dashboard, keeping Peugeot wheel/badge/plastics, hybrid cockpit from two brands, moving legs, warning or status pages on the screens. " +
   "Real smartphone driver POV — sharp logos and UI of the exact generation requested.";
 
 const COCKPIT_INTERIOR_REPLACE_CLARIFIER =
   " (COCKPIT INTERIOR LOCK — critical: swap ONLY the INSIDE/cockpit to the named model. Do NOT paste that car on the road outside. Keep traffic/road view through windshield. " +
-  "Keep EXACT leg/body pose from upload. Physical doors closed ⇒ cluster/MMI door graphic ALL closed — never red open-door icon.)";
+  "Keep EXACT leg/body pose from upload. Screens show the navigation map / music and the speed dials only, no status page.)";
 
 /** Front-load for cockpit-only swaps — survives 2900-char truncation. */
 const COCKPIT_BODY_POSE_FRONT_LOCK =
@@ -788,7 +797,7 @@ const COCKPIT_FULL_MATERIAL_SWAP_LOCK =
 const COCKPIT_INTERIOR_COMPACT_GUARD =
   "COCKPIT INTERIOR SWAP (driver POV): rebuild FULL cabin to the EXACT named model/trim — wheel+badge, black/red leather, carbon, Alcantara, red ambient light, cluster, center screen, console, seats, door trim. " +
   "FREEZE windshield traffic (every car ahead stays — never delete/remove), same camera angle, road, sky, hands. " +
-  "NO screens-only 'Vehicle Status' reskin; NO Peugeot/generic wheel left; doors closed ⇒ NO red open-door graphic on screens. ";
+  "NO screens-only 'Vehicle Status' reskin; NO Peugeot/generic wheel left; screens show the navigation map / music and speed dials, no status page. ";
 
 /**
  * Fictional / animated / cartoon / game vehicles (Cars-style, Oui-Oui, police toon,
@@ -902,7 +911,7 @@ const LIFESTYLE_RELOCATE_GUARD =
   "REAL place when a city is named. Dubai gulf/marina/palm/JBR when asked. " +
   "VEHICLE IDENTITY (critical): when a brand/model is named (Urus, Mansory, Ferrari…), build THAT exact car inside and out — never substitute Mercedes, BMW, Porsche, or a generic luxury SUV. " +
   "IN-CAR: ONE driver-POV inside the EXACT named model — coherent cabin, both hands on wheel if driving, DELETE source phone, doors CLOSED, " +
-  "white car outline on screens must show ALL doors closed (no red open-door) unless a door is visibly open, gauges consistent with stationary vs moving. " +
+  "screens show a navigation map or the music player (no vehicle-status page), gauges consistent with stationary vs moving. " +
   "Beside car: full body on street. Photoreal smartphone shot — not a portrait paste.";
 
 /** Never invent a Mercedes/cockpit when the user asked for yacht, golf sport, marina, beach, etc. */
@@ -1011,7 +1020,7 @@ const SEATING_CLARIFIER =
  */
 const VEHICLE_SCENE_GUARD =
   "DRIVER-SEAT SCENE EDIT of the uploaded person (mandatory). " +
-  "DOORS CLOSED LOCK (absolute): if doors look shut, the white top-down car graphic on cluster/MMI must show ALL doors closed — NEVER red open-door highlights. Red only if that door is visibly open. " +
+  "DOORS CLOSED LOCK (absolute): " + VEHICLE_SCREENS_RULE +
   "LOCK identity: same face, same hair, same skin tone on face AND whole body (arms + any visible legs — never mismatch pale legs). " +
   "CHANGE pose to realistically SITTING behind the steering wheel of the requested luxury car. " +
   "FULL BODY seated: head→shoulders→torso→hips→thighs continuous; legs toward pedals; seat cushion under the hips; " +
@@ -3270,7 +3279,7 @@ const NEGATIVE_PROMPT_EXCLUSIONS =
 
 const NEGATIVE_PROMPT_CLAUSE =
   `Negative prompt: ${NEGATIVE_PROMPT_EXCLUSIONS}. ` +
-  "Avoid hybrids, fused bodies, duplicated subject, mirrored clone, weird/deformed eyes, warped head, missing phone, face-swap paste, plastic CGI skin, AI look, burnt orange beard, sticker facial hair, face-only swap keeping original dress/blouse/jewelry, floating legless torso over steering wheel, empty seat under driver, mismatched pale legs, inventing extra cars beyond the requested count, inventing drivers/people in parked cars, transforming the original photo, rebuilding the room, replacing floor/ceiling/walls, cutting a hole in the floor or ceiling, inventing extra storeys/openings/architecture, unreadable dashboard, fake gauges, invented cluster UI, garbled speedometer numbers, invented steering-wheel icons, red open-door warning on cluster while doors are closed, ajar door icon on digital car graphic, vertical exterior+interior collage, floating roof pillar, cutaway half-car, dual camera perspective, gibberish MANSORY/Ferrari micro-text, uniform diamond sparkle filter, generic Richard Mille clone watch, wrong vehicle generation, mixed chassis codes, generic brand interior, hybrid cockpit from multiple models, man in dress, extra legs, ghost hands, deformed fingers, unreadable text, gibberish logos, cutout halo, pasted celebrity, flat white face, missing contact shadows, celebrities only in far background.";
+  "Avoid hybrids, fused bodies, duplicated subject, mirrored clone, weird/deformed eyes, warped head, missing phone, face-swap paste, plastic CGI skin, AI look, burnt orange beard, sticker facial hair, face-only swap keeping original dress/blouse/jewelry, floating legless torso over steering wheel, empty seat under driver, mismatched pale legs, inventing extra cars beyond the requested count, inventing drivers/people in parked cars, transforming the original photo, rebuilding the room, replacing floor/ceiling/walls, cutting a hole in the floor or ceiling, inventing extra storeys/openings/architecture, unreadable dashboard, fake gauges, invented cluster UI, garbled speedometer numbers, invented steering-wheel icons, vehicle-status or warning pages on the screens, vertical exterior+interior collage, floating roof pillar, cutaway half-car, dual camera perspective, gibberish MANSORY/Ferrari micro-text, uniform diamond sparkle filter, generic Richard Mille clone watch, wrong vehicle generation, mixed chassis codes, generic brand interior, hybrid cockpit from multiple models, man in dress, extra legs, ghost hands, deformed fingers, unreadable text, gibberish logos, cutout halo, pasted celebrity, flat white face, missing contact shadows, celebrities only in far background.";
 
 /**
  * Always applied — anatomy, crowd edits, products, text, materials, anti-AI look.
@@ -3282,7 +3291,7 @@ const REALISM_QUALITY_GUARD =
   "BODY PLACEMENT: hips/legs/feet/arms must really sit/lie/stand on the support with contact compression and shadows — never floating portrait collage. " +
   "ANATOMY: two arms, two legs, two hands, five fingers each — no extras/ghost limbs. Secondary people must look equally real. " +
   "VEHICLE CABIN: named model ⇒ wheel+cluster+dash+console+doors+seats+headliner+controls all from THAT model; no logo-only swap; no mixed brands; no unrequested luxury roof. " +
-  "VEHICLE STATE: closed doors ⇒ white car outline on screens shows ALL doors closed (ZERO red open-door highlights); stationary pose ⇒ ~0 km/h unless driving asked; displays must not contradict physics. " +
+  "VEHICLE STATE: " + VEHICLE_SCREENS_RULE + "Stationary pose ⇒ ~0 km/h unless driving asked; displays must not contradict physics. " +
   "TEXT: no readable gibberish on plates/signs/UI — correct regional text OR natural blur. LOGOS sharp and correctly shaped. " +
   "MONEY (if present): imperfect real paper stacks with bends and finger compression — not cloned bricks or fake microtext. " +
   "LIGHT: match environment, soft phone noise OK, avoid CGI/HDR polish. CHANGE ONLY WHAT WAS ASKED. " +
@@ -4470,7 +4479,8 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
     `IDENTITY LOCK: keep each person's exact face, hairstyle, skin tone, beard and age from their own photo (A from image 1, B from image 2) — do not swap or blend their faces. ` +
     `CAR LOCK: the car is EXACTLY a ${car} — correct body shape, headlights, grille, wheels and the authentic factory interior of that exact model. FORBIDDEN: any other brand or model than that exact car (never Porsche, Ferrari, McLaren or a generic supercar instead). ` +
     `${refs > 2 ? "Images beyond the 2nd are car/style references only, never extra people. " : ""}` +
-    `DOORS: all doors closed, no open-door warning or red door icon on any screen. ` +
+    `DOORS: all doors closed. ` +
+    SEAT_MATERIALS_RULE +
     CAR_SELFIE_SHOT +
     `REALISM: natural skin pores and micro-imperfections, real hair strands, sharp eyes, consistent perspective, no plastic skin, no gibberish text on plates or logos. ` +
     `User request: ${user}`
@@ -4488,10 +4498,12 @@ const CAR_SELFIE_SHOT =
   "FORBIDDEN ANGLES: no side or profile view, no shot from the passenger seat, the door or the window, no camera placed beside or behind the person, " +
   "no head turned over the shoulder toward the lens, no third-person photo taken by someone else. " +
   "FRAME CONTENT: top of the frame = the roof headliner close to the lens; behind the person(s) = the seat backs and headrests (with the brand's stitched logo when the model has one) and a side window with daylight. " +
-  "The dashboard is mostly BEHIND the camera, so it is barely visible. " +
-  "STEERING WHEEL — EXACTLY ONE in the whole image: the car's single steering wheel, mounted in front of the driver, appears only as a partial rim in a lower corner of the frame next to the driver. " +
+  "NOT IN THE FRAME (they are behind the camera): the windshield, the road ahead and the dashboard. " +
+  "This is NOT a dashboard view and NOT a view toward the front of the car: the camera looks toward the BACK of the cabin. " +
+  "Typical details: seatbelt worn across the chest, roof console or dome light at the top, the centre console or gear selector only as a sliver at a lower corner. " +
+  "STEERING WHEEL — AT MOST ONE in the whole image: usually out of frame, at most a small sliver of its rim at the lower edge next to the driver. " +
   "FORBIDDEN: two steering wheels, a second wheel rim in the foreground plus another one on the dashboard, a wheel on the passenger side, " +
-  "a duplicated or mirrored dashboard, two instrument clusters, a cabin whose left and right halves do not match. " +
+  "a duplicated or mirrored dashboard, a cabin whose left and right halves do not match. " +
   "ONE COHERENT CABIN: a single continuous dashboard and centre console, consistent perspective, straight and symmetric door lines, realistic proportions. " +
   "Face and shoulders large and close, slightly off-centre. " +
   "ARMS: the arm holding the phone reaches toward the camera and leaves the frame (the phone is NEVER visible); no hand posed on the steering wheel for the photo. " +
@@ -4573,22 +4585,140 @@ function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
   const car = (spec && spec.label) || "the named car";
   const user = String(userPrompt || "").trim().slice(0, 600);
   return (
-    "PHOTO EDIT — PERSON IN A NAMED CAR (absolute priority). " +
-    "The person from image 1 is the driver: keep their exact face, hair, beard, skin tone and body. " +
-    `CAR LOCK: the vehicle is EXACTLY a ${car}. REPLACE the whole car interior of the source photo ` +
-    `(dashboard, steering wheel, screens, seats, trim) with the authentic factory interior of the ${car}. ` +
-    "Any car interior visible in the source photo belongs to another car and must disappear. " +
+    "NEW PHOTO — REAR-FACING CAR SELFIE OF THE PERSON IN A NAMED CAR (absolute priority). " +
+    "Do NOT keep the camera angle, framing or composition of image 1: create a NEW photo with the selfie composition described here. " +
+    "Use image 1 ONLY for the person's identity: exact face, hair, beard, skin tone, body and clothes. " +
+    CAR_SELFIE_SHOT +
+    `CAR LOCK: the vehicle is EXACTLY a ${car}: its seats, headrests (with the ${car} brand stitching when the model has it), headliner, door panels and trim are the authentic factory interior of the ${car}. ` +
+    "Any car interior visible in image 1 belongs to another car and must not appear. " +
     `FORBIDDEN: any other brand or model (no Mercedes, BMW, Audi, Porsche, Range Rover, generic SUV) — only the ${car}. ` +
     "PEOPLE: ONLY the person from image 1 is in the car. NO other people anywhere — no passenger, nobody in the back seats, no faces in the windows. " +
     "HANDS: exactly two hands — one arm is stretched forward toward the camera holding the phone (phone out of frame); " +
     "the other hand rests on the lap or thigh, low and relaxed. " +
     "No hand on the steering wheel, never both hands gripping the wheel, no hand inside or through the steering wheel, no extra hands or fingers. " +
-    "DOORS: all doors are CLOSED. No open-door warning, no ajar icon, no red door highlight on any screen; " +
-    "the car graphic on the instrument cluster shows every door closed. " +
-    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat behind the one and only steering wheel (partial rim at the lower edge of the frame); the passenger side has no steering wheel; the empty passenger seat may show beside them. " +
+    "DOORS: all doors are CLOSED. " +
+    SEAT_MATERIALS_RULE +
+    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat; the passenger side has no steering wheel; the empty passenger seat may show beside them. " +
     "The cabin is the correct way round: no mirrored interior, no rear-view mirror behind the person. " +
-    CAR_SELFIE_SHOT +
     "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
+    `User request: ${user}`
+  );
+}
+
+/**
+ * Style « vraie photo de téléphone » pour TOUS les véhicules (voiture sans modèle, hélicoptère,
+ * jet, bateau…), adapté au contexte : dedans (selfie), à côté (photo prise par un ami), sur le pont.
+ */
+const REAL_PHONE_LOOK =
+  "LOOK: an ordinary real phone photo posted on social media — natural light, mild sensor noise, slight softness, realistic exposure; " +
+  "NOT a studio shot, NOT an advertisement, NOT HDR, NOT over-sharpened, NOT cinematic, no beauty filter. " +
+  "Real scale and perspective, real ground contact, shadows and reflections; everything physically plausible. ";
+
+function detectVehicleScene(userPrompt) {
+  const text = normalizePromptText(userPrompt);
+  let type = null;
+  if (/\b(yacht|superyacht|bateau|boat|voilier|catamaran|hors[\s-]?bord|speedboat|jet[\s-]?ski|zodiac)\b/.test(text)) type = "boat";
+  else if (/\b(helico|helicoptere|helicopter|chopper)\b/.test(text)) type = "helicopter";
+  else if (/\b(jet\s*prive|private\s*jet|avion\s+prive|private\s+plane|jet)\b/.test(text)) type = "jet";
+  else if (/\b(voiture|car|auto|bagnole|suv|4x4|cabriolet|berline)\b/.test(text)) type = "car";
+  else {
+    const spec = parseVehicleSpec(userPrompt);
+    if (spec && spec.hasVehicle) type = "car";
+  }
+  if (!type) return null;
+  let placement = "inside";
+  if (type === "boat" && /\b(bronz\w*|allonge\w*|sur\s+le\s+pont|on\s+the\s+deck|sun\s*bath\w*|transat|bain\s+de\s+soleil|assis\w*|sitting)\b/.test(text)) {
+    placement = "deck";
+  } else if (/\b(a\s+cote|devant|en\s+face|pres\s+d\w*|next\s+to|beside|in\s+front\s+of|appuye\w*|adosse\w*|leaning)\b/.test(text)) {
+    placement = "beside";
+  } else if (type === "boat") {
+    placement = "deck";
+  }
+  return { type, placement };
+}
+
+function isRealisticVehicleScenePrompt(userPrompt, referenceImageCount = 0) {
+  if (Math.max(0, Number(referenceImageCount) || 0) < 1) return false;
+  const raw = String(userPrompt || "");
+  if (!raw.trim()) return false;
+  if (isPersonSwapPrompt(raw) || isMotorcycleRidePrompt(raw) || isMotorcycleReplacePrompt(raw)) return false;
+  // « mets-moi à côté d'une Urus » : nouvelle photo à côté du véhicule, pas un remplacement de la voiture de la photo.
+  const text = normalizePromptText(raw);
+  const besideMe =
+    /\b(moi|me)\b/.test(text) &&
+    /\b(a\s+cote|devant|en\s+face|next\s+to|beside|in\s+front\s+of)\b/.test(text) &&
+    !/\b(remplace\w*|change\w*|transforme\w*|swap|replace\w*)\b/.test(text);
+  if (isVehicleReplacePrompt(raw) && !besideMe) return false;
+  if (
+    isVehicleCockpitRefinePrompt(raw) ||
+    isAddVehiclesToScenePrompt(raw) ||
+    isCockpitInteriorReplacePrompt(raw) ||
+    isExteriorTrafficReplacePrompt(raw) ||
+    isOutfitWearPrompt(raw) ||
+    isVehicleBehindSubjectPrompt(raw) ||
+    isFictionalVehiclePrompt(raw) ||
+    isFacialHairPrompt(raw)
+  ) {
+    return false;
+  }
+  if (!/\b(mets|mettre|met|place|put|fais|fait|moi|me)\b/.test(normalizePromptText(raw))) return false;
+  return Boolean(detectVehicleScene(raw));
+}
+
+function buildRealisticVehicleScenePrompt(userPrompt) {
+  const scene = detectVehicleScene(userPrompt) || { type: "car", placement: "inside" };
+  const spec = parseVehicleSpec(userPrompt);
+  const named = spec && spec.names && spec.names.length > 0 ? spec.label : null;
+  const generic = { car: "car", helicopter: "helicopter", jet: "private jet", boat: "boat" }[scene.type];
+  const vehicle = named || `the ${generic} described by the user`;
+  const user = String(userPrompt || "").trim().slice(0, 600);
+
+  let shot;
+  if (scene.placement === "beside") {
+    const place = {
+      car: "a street or a parking lot",
+      helicopter: "a helipad",
+      jet: "an airport tarmac or private terminal apron",
+      boat: "a marina pontoon or the quay",
+    }[scene.type];
+    shot =
+      "SHOT: a full-body or knee-up photo taken by a friend with a smartphone at chest height, 2 to 4 metres away. " +
+      `The person stands next to ${vehicle} (leaning on it or one step in front of it), on ${place}; ` +
+      "the vehicle is fully recognizable at its real size, same light on the person and the vehicle, real shadows on the ground. " +
+      (scene.type === "car" ? "All doors closed unless the user asks otherwise. " : "");
+  } else if (scene.type === "car") {
+    shot =
+      CAR_SELFIE_SHOT +
+      "SEAT: left-hand drive as sold in France — the person sits in the DRIVER seat; the passenger side has no steering wheel. " +
+      "HANDS: exactly two hands — one arm stretched forward holding the phone (phone out of frame), the other hand relaxed on the lap; no hand on the steering wheel. " +
+      "DOORS: all doors are CLOSED. " +
+      SEAT_MATERIALS_RULE;
+  } else if (scene.type === "helicopter") {
+    shot =
+      "SHOT: a front-camera selfie at arm's length taken by the person seated INSIDE the helicopter cabin, camera facing the person. " +
+      "The person sits in a cabin seat with the seat harness on, aviation headset on the head or around the neck; " +
+      "behind and beside them the curved cabin windows show sky and the city or landscape far below. " +
+      "Exactly one coherent cabin, no duplicated controls, realistic proportions. ";
+  } else if (scene.type === "jet") {
+    shot =
+      "SHOT: a front-camera selfie at arm's length taken by the person seated in a leather seat INSIDE the private jet cabin, camera facing the person. " +
+      "Behind them: oval windows with sky or clouds, wood and leather cabin trim, realistic cabin width and ceiling height. ";
+  } else {
+    shot =
+      "SHOT: a casual phone photo ON the boat — the person sits or lies on the deck or sun pad exactly as requested (sunbathing if asked), " +
+      "taken by a friend standing on the deck at natural height, or a selfie at arm's length if the user implies a selfie. " +
+      "Real sea around the boat with reflections, teak deck and railings, strong real sunlight on the skin, slight squint in the sun. ";
+  }
+
+  return (
+    `NEW PHOTO — REALISTIC SMARTPHONE PHOTO WITH A ${generic.toUpperCase()} (absolute priority). ` +
+    "Do NOT keep the camera angle, framing or composition of image 1: create a NEW photo with the composition described here. " +
+    "Use image 1 ONLY for the person's identity: exact face, hair, beard, skin tone and body; keep their clothes unless the user asks for another outfit. " +
+    shot +
+    `VEHICLE LOCK: the vehicle is EXACTLY ${vehicle}, authentic design inside and out; never another brand, model or vehicle type. ` +
+    "PEOPLE: only the person from image 1 unless the user asks for other people. " +
+    REAL_PHONE_LOOK +
+    "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no readable gibberish text. " +
     `User request: ${user}`
   );
 }
@@ -4673,6 +4803,9 @@ function buildIdentityPreservingPrompt(userPrompt, options = {}) {
   }
   if (isDriverInNamedCarPrompt(userPrompt, referenceImageCount)) {
     return buildDriverInNamedCarPrompt(userPrompt, { referenceImageCount });
+  }
+  if (isRealisticVehicleScenePrompt(userPrompt, referenceImageCount)) {
+    return buildRealisticVehicleScenePrompt(userPrompt);
   }
 
   if (isStairEditPrompt(userPrompt)) {
@@ -5353,9 +5486,9 @@ function buildVisionQaRetryPrompt(finalPrompt, issues) {
   const doorFix = cartoonBase
     ? "FICTIONAL VEHICLE REQUIRED: preserve THAT vehicle's design language (exterior + matching interior). Photoreal materials OK if asked — FORBIDDEN to substitute a generic Ferrari/Porsche/Lamborghini/Urus cabin. Match reference if uploaded. "
     : doorFail
-      ? "DOOR FIX (highest priority): physical doors are CLOSED → erase EVERY red open-door highlight on the white top-down car graphic on cluster AND MMI. " +
-        "Show ALL doors closed on that white outline. Keep red ONLY if a door is visibly open in the photo. No contradictory door alerts. "
-      : "VEHICLE: coherent cabin; closed doors ⇒ white car outline shows ALL doors closed (no red open-door). ";
+      ? "SCREEN FIX (highest priority): replace any vehicle-status or warning page on the cluster and centre screen with the navigation map or music player and normal speed dials. " +
+        VEHICLE_SCREENS_RULE
+      : "VEHICLE: coherent cabin; " + VEHICLE_SCREENS_RULE;
   const prefix =
     "QA CORRECTION PASS (mandatory). Keep the SAME person identity. " +
     decalFix +
@@ -5545,6 +5678,10 @@ module.exports = {
   DASHBOARD_GAUGE_CLARIFIER,
   DOOR_STATUS_CLARIFIER,
   DOOR_CLOSED_FRONT_LOCK,
+  VEHICLE_SCREENS_RULE,
+  detectVehicleScene,
+  isRealisticVehicleScenePrompt,
+  buildRealisticVehicleScenePrompt,
   DUBAI_CROWD_CLARIFIER,
   SINGLE_CAMERA_INCAR_CLARIFIER,
   /** @deprecated alias */
