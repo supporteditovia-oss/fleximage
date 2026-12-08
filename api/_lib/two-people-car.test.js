@@ -31,7 +31,10 @@ test("voiture nommée : selfie caméra avant de face, volant au premier plan, ja
     assert.match(out, /FROM THE FRONT/);
     assert.match(out, /no shot from the passenger seat/);
     assert.match(out, /no head turned over the shoulder/);
-    assert.match(out, /upper rim of the steering wheel is visible in the LOWER FOREGROUND/);
+    assert.match(out, /EXACTLY ONE in the whole image/);
+    assert.match(out, /FORBIDDEN: two steering wheels/);
+    assert.match(out, /ONE COHERENT CABIN/);
+    assert.match(out, /passenger side has no steering wheel/);
     assert.match(out, /No hand on the steering wheel/);
     assert.doesNotMatch(out, /low on the steering wheel/);
   }
