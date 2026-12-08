@@ -4482,10 +4482,15 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
  * avant tenue à bout de bras, visage en gros plan, habitacle derrière).
  */
 const CAR_SELFIE_SHOT =
-  "SHOT (copy this exact style): a real handheld smartphone FRONT-CAMERA SELFIE taken by the person sitting in the car. " +
-  "The phone is held at arm's length, close, at chest-to-face height, slightly below eye level and tilted slightly up; " +
-  "the phone itself is NOT visible, only the arm/shoulder entering from the lower edge of the frame. " +
-  "Close framing: face and shoulders large in the foreground; behind them the roof headliner, pillars, seat headrests and side windows. " +
+  "SHOT (copy this exact style — the real customer selfie look): a casual smartphone FRONT-CAMERA SELFIE taken from INSIDE the car by the seated person. " +
+  "CAMERA POSITION: the phone is held at arm's length IN FRONT of the occupant(s), between them and the windshield, around the centre of the dashboard, at eye level or slightly above, the lens facing BACK toward the seats. " +
+  "GEOMETRY: the camera sees the person(s) FROM THE FRONT. Face turned straight to the lens, shoulders square to the camera, body facing forward in the seat. " +
+  "FORBIDDEN ANGLES: no side or profile view, no shot from the passenger seat, the door or the window, no camera placed beside or behind the person, " +
+  "no head turned over the shoulder toward the lens, no third-person photo taken by someone else. " +
+  "FRAME CONTENT: top of the frame = the roof headliner close to the lens; behind the person(s) = the seat backs and headrests (with the brand's stitched logo when the model has one) and a side window with daylight; " +
+  "the upper rim of the steering wheel is visible in the LOWER FOREGROUND on the driver's side, close to the lens and cut by the frame edge. " +
+  "Face and shoulders large and close, slightly off-centre. " +
+  "ARMS: the arm holding the phone reaches toward the camera and leaves the frame (the phone is NEVER visible); no hand posed on the steering wheel for the photo. " +
   "The person looks straight into the camera with a relaxed natural expression (light smile or neutral). " +
   "Wide-angle front camera: slight perspective distortion near the edges, the face a bit larger because it is closest to the lens. " +
   "LOOK: an ordinary real phone photo posted on social media — natural daylight from the windows, mild sensor noise, slight softness, " +
@@ -4571,12 +4576,12 @@ function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
     "Any car interior visible in the source photo belongs to another car and must disappear. " +
     `FORBIDDEN: any other brand or model (no Mercedes, BMW, Audi, Porsche, Range Rover, generic SUV) — only the ${car}. ` +
     "PEOPLE: ONLY the person from image 1 is in the car. NO other people anywhere — no passenger, nobody in the back seats, no faces in the windows. " +
-    "HANDS: exactly two hands — one arm is stretched toward the camera holding the phone (phone out of frame); " +
-    "the other hand rests naturally (on the lap, on the gear selector or low on the steering wheel). " +
-    "Never both hands gripping the wheel, no hand inside or through the steering wheel, no extra hands or fingers. " +
+    "HANDS: exactly two hands — one arm is stretched forward toward the camera holding the phone (phone out of frame); " +
+    "the other hand rests on the lap or thigh, low and relaxed. " +
+    "No hand on the steering wheel, never both hands gripping the wheel, no hand inside or through the steering wheel, no extra hands or fingers. " +
     "DOORS: all doors are CLOSED. No open-door warning, no ajar icon, no red door highlight on any screen; " +
     "the car graphic on the instrument cluster shows every door closed. " +
-    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat, the steering wheel in front of them, partly visible at the edge of the frame. " +
+    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat; the steering wheel is between the person and the camera, only its upper rim visible at the bottom of the frame; the empty passenger seat may show beside them. " +
     "The cabin is the correct way round: no mirrored interior, no rear-view mirror behind the person. " +
     CAR_SELFIE_SHOT +
     "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
