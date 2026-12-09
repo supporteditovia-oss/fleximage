@@ -25,7 +25,7 @@ const {
 } = require("../generation");
 const { buildSubjectPosePromptBlock, parseSubjectPoseFromBody } = require("../subject-pose-prompt");
 const { analyzeSubjectContext } = require("../subject-analysis");
-const { buildIdentityPreservingPrompt, buildBuiltinTemplateFaceSwapPrompt, buildBuiltinTemplateFaceSwapWithOutfitPrompt, isShopifyTrophyPrompt, estimateGenerationSeconds } = require("../prompt-guard");
+const { isVehicleScenePrompt, buildIdentityPreservingPrompt, buildBuiltinTemplateFaceSwapPrompt, buildBuiltinTemplateFaceSwapWithOutfitPrompt, isShopifyTrophyPrompt, estimateGenerationSeconds } = require("../prompt-guard");
 const { ensureVehicleReplacePromptForImageProvider } = require("../vehicle-fidelity-lock");
 const {
   isDisallowedAdultPrompt,
@@ -134,7 +134,9 @@ module.exports = async function handler(req, res) {
     }
 
     // Gemini 2.5 Flash — enrich free prompts only (catalog templates unchanged).
-    if (!templateId) {
+    // Demandes véhicule (voiture, hélico, jet, bateau) : texte d'origine conservé, sinon la
+    // réécriture perd le nom du modèle (Urus → Mercedes) et contourne nos parcours dédiés.
+    if (!templateId && !isVehicleScenePrompt(prompt)) {
       const enriched = await enrichPromptForGeneration(prompt, {
         locale: uiLocale,
       });

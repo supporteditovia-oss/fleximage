@@ -212,6 +212,19 @@ function resolveOneshotModelVariant(requested) {
   return ONESHOT_MODEL_VARIANT;
 }
 
+/**
+ * OneShot refuse > 3000 caractères. Si on doit couper, on garde le début (consignes clés)
+ * ET la demande du client en fin de prompt (« User request: … ») au lieu de la perdre.
+ */
+function fitOneshotPrompt(prompt, max = 3000) {
+  const text = String(prompt || "");
+  if (text.length <= max) return text;
+  const idx = text.lastIndexOf("User request:");
+  if (idx < 0) return text.slice(0, max);
+  const tail = text.slice(idx, idx + 600);
+  return `${text.slice(0, max - tail.length - 1)} ${tail}`.slice(0, max);
+}
+
 async function createOneshotJob(prompt, options = {}) {
   const config = getOneshotApiConfig();
   if (!config.url || !config.key) {
@@ -231,7 +244,7 @@ async function createOneshotJob(prompt, options = {}) {
   const payload = {
     model: "nano-banana",
     // OneShot returns 422 validation_error if prompt > 3000 chars.
-    prompt: String(prompt || "").slice(0, 3000),
+    prompt: fitOneshotPrompt(prompt),
     options: {
       modelVariant,
       // Allow glamorous / adult-leaning lifestyle prompts (Google may still refuse some).
@@ -310,6 +323,7 @@ async function getOneshotJobStatus(jobId) {
 }
 
 module.exports = {
+  fitOneshotPrompt,
   ONESHOT_MODEL_VARIANT,
   resolveOneshotModelVariant,
   getOneshotApiConfig,

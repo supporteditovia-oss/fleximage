@@ -94,3 +94,12 @@ test("uploadImageUrlsToOneshot uploads and returns every reference", async () =>
     else process.env.ONESHOT_API_KEY = previousKey;
   }
 });
+
+test("fitOneshotPrompt : coupe au milieu mais garde la demande du client", () => {
+  const { fitOneshotPrompt } = require("./oneshot");
+  const long = "X".repeat(3600) + " User request: mets moi dans un Urus";
+  const out = fitOneshotPrompt(long);
+  assert.ok(out.length <= 3000);
+  assert.ok(out.endsWith("User request: mets moi dans un Urus"));
+  assert.equal(fitOneshotPrompt("court"), "court");
+});

@@ -4469,20 +4469,18 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
   const refs = Math.max(2, Number(options.referenceImageCount) || 2);
   const spec = parseVehicleSpec(userPrompt);
   const car = (spec && spec.label) || "the exact car named by the user";
-  const user = String(userPrompt || "").trim().slice(0, 600);
+  const user = String(userPrompt || "").trim().slice(0, 300);
+  // Court et nom de la voiture en tête : OneShot coupe le prompt à 3000 caractères.
   return (
-    `TWO PEOPLE IN ONE CAR (absolute priority). Image 1 = person A. Image 2 = person B. ` +
-    `Create ONE new photorealistic photo showing BOTH person A AND person B together inside a ${car}. ` +
-    `BOTH faces must be clearly visible and recognizable: person A in the DRIVER seat (left-hand drive, France) holds the phone and is large in the foreground; ` +
-    `person B sits in the passenger seat beside them, a little further from the lens, smiling at the camera, both seated naturally, seatbelts optional. ` +
-    `NEVER leave out either person, NEVER merge them into one, NEVER duplicate one person, exactly TWO people (no extra passengers). ` +
-    `IDENTITY LOCK: keep each person's exact face, hairstyle, skin tone, beard and age from their own photo (A from image 1, B from image 2) — do not swap or blend their faces. ` +
-    `CAR LOCK: the car is EXACTLY a ${car} — correct body shape, headlights, grille, wheels and the authentic factory interior of that exact model. FORBIDDEN: any other brand or model than that exact car (never Porsche, Ferrari, McLaren or a generic supercar instead). ` +
-    `${refs > 2 ? "Images beyond the 2nd are car/style references only, never extra people. " : ""}` +
-    `DOORS: all doors closed. ` +
-    SEAT_MATERIALS_RULE +
+    `${car.toUpperCase()} — REAL SELFIE OF TWO PEOPLE INSIDE A ${car}. ` +
+    `CAR (most important): EXACTLY a ${car}, with its own seats, headrests, stitching, door panels and steering wheel; never another brand or model. ` +
+    "NEW PHOTO: do not keep the composition of the source photos. BOTH person A AND person B are in the photo: image 1 = person A, image 2 = person B; keep each exact face, hair, beard, skin tone and age; never swap, merge or duplicate them. Exactly TWO people. " +
+    `${refs > 2 ? "Images after the 2nd are car references only, never people. " : ""}` +
+    "Person A sits in the driver seat (left-hand drive) and holds the phone; person B sits in the passenger seat beside A, a little further from the lens, smiling. Both faces clearly visible. " +
     CAR_SELFIE_SHOT +
-    `REALISM: natural skin pores and micro-imperfections, real hair strands, sharp eyes, consistent perspective, no plastic skin, no gibberish text on plates or logos. ` +
+    "All doors closed. " +
+    SEAT_MATERIALS_RULE +
+    "REALISM: natural skin pores, real hair, sharp eyes, no plastic skin. " +
     `User request: ${user}`
   );
 }
@@ -4492,25 +4490,12 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
  * avant tenue à bout de bras, visage en gros plan, habitacle derrière).
  */
 const CAR_SELFIE_SHOT =
-  "SHOT (copy this exact style — the real customer selfie look): a casual smartphone FRONT-CAMERA SELFIE taken from INSIDE the car by the seated person. " +
-  "CAMERA POSITION: the phone is held at arm's length IN FRONT of the occupant(s), slightly toward the centre of the cabin, at eye level or slightly above, the lens facing BACK toward the seats. " +
-  "GEOMETRY: the camera sees the person(s) FROM THE FRONT. Face turned straight to the lens, shoulders square to the camera, body facing forward in the seat. " +
-  "FORBIDDEN ANGLES: no side or profile view, no shot from the passenger seat, the door or the window, no camera placed beside or behind the person, " +
-  "no head turned over the shoulder toward the lens, no third-person photo taken by someone else. " +
-  "FRAME CONTENT: top of the frame = the roof headliner close to the lens; behind the person(s) = the seat backs and headrests (with the brand's stitched logo when the model has one) and a side window with daylight. " +
-  "NOT IN THE FRAME (they are behind the camera): the windshield, the road ahead and the dashboard. " +
-  "This is NOT a dashboard view and NOT a view toward the front of the car: the camera looks toward the BACK of the cabin. " +
-  "Typical details: seatbelt worn across the chest, roof console or dome light at the top, the centre console or gear selector only as a sliver at a lower corner. " +
-  "STEERING WHEEL — AT MOST ONE in the whole image: usually out of frame, at most a small sliver of its rim at the lower edge next to the driver. " +
-  "FORBIDDEN: two steering wheels, a second wheel rim in the foreground plus another one on the dashboard, a wheel on the passenger side, " +
-  "a duplicated or mirrored dashboard, a cabin whose left and right halves do not match. " +
-  "ONE COHERENT CABIN: a single continuous dashboard and centre console, consistent perspective, straight and symmetric door lines, realistic proportions. " +
-  "Face and shoulders large and close, slightly off-centre. " +
-  "ARMS: the arm holding the phone reaches toward the camera and leaves the frame (the phone is NEVER visible); no hand posed on the steering wheel for the photo. " +
-  "The person looks straight into the camera with a relaxed natural expression (light smile or neutral). " +
-  "Wide-angle front camera: slight perspective distortion near the edges, the face a bit larger because it is closest to the lens. " +
-  "LOOK: an ordinary real phone photo posted on social media — natural daylight from the windows, mild sensor noise, slight softness, " +
-  "realistic exposure; NOT a studio shot, NOT an advertisement, NOT HDR, NOT over-sharpened, NOT cinematic, no perfect symmetry, no beauty filter. ";
+  "SHOT — copy this exact style: a real FRONT-CAMERA SELFIE. The person stretches one arm FORWARD toward the windshield and holds the phone IN FRONT of their face, slightly to one side, lens facing them (the phone itself is never visible). " +
+  "The camera sees the person(s) FROM THE FRONT: face and shoulders close and large; behind them the seat and headrest (brand logo stitched), the side window with daylight, the roof headliner at the top. " +
+  "This is NOT a dashboard view: windshield, road and dashboard are behind the camera. " +
+  "STEERING WHEEL: AT MOST ONE in the whole image, only a sliver of its rim at a lower corner; never two wheels, never a wheel on the passenger side. ONE COHERENT CABIN, consistent perspective. " +
+  "Never a side or profile view, never shot from the passenger seat or the back seat, never a head turned over the shoulder. " +
+  "LOOK: ordinary phone photo posted on social media — natural daylight, mild sensor noise, slight softness, realistic exposure; not a studio shot, not HDR, not cinematic, no beauty filter. ";
 
 /**
  * Bouton « Ajouter un outfit » : photo 1 = vraie photo à retoucher, photo 2 = tenue.
@@ -4581,26 +4566,21 @@ function isDriverInNamedCarPrompt(userPrompt, referenceImageCount = 0) {
  * conducteur côté gauche (France), cadrage « photo stylée » (pas de selfie).
  */
 function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
+  void options;
   const spec = parseVehicleSpec(userPrompt);
   const car = (spec && spec.label) || "the named car";
-  const user = String(userPrompt || "").trim().slice(0, 600);
+  const user = String(userPrompt || "").trim().slice(0, 300);
+  // Court et nom de la voiture en tête : OneShot coupe le prompt à 3000 caractères
+  // (avant : le nom tombait au-delà de la coupe → Mercedes / Rolls-Royce au hasard).
   return (
-    "NEW PHOTO — REAR-FACING CAR SELFIE OF THE PERSON IN A NAMED CAR (absolute priority). " +
-    "Do NOT keep the camera angle, framing or composition of image 1: create a NEW photo with the selfie composition described here. " +
-    "Use image 1 ONLY for the person's identity: exact face, hair, beard, skin tone, body and clothes. " +
+    `${car.toUpperCase()} — REAL SELFIE OF THE PERSON IN THE DRIVER SEAT OF A ${car}. ` +
+    `CAR (most important): EXACTLY a ${car}, with the ${car}'s own seats, headrests, stitching, door panels and steering wheel; never another brand or model. ` +
+    "NEW PHOTO: do NOT keep the camera angle or composition of image 1; use image 1 only for the person's face, hair, beard, skin tone, body and clothes. " +
     CAR_SELFIE_SHOT +
-    `CAR LOCK: the vehicle is EXACTLY a ${car}: its seats, headrests (with the ${car} brand stitching when the model has it), headliner, door panels and trim are the authentic factory interior of the ${car}. ` +
-    "Any car interior visible in image 1 belongs to another car and must not appear. " +
-    `FORBIDDEN: any other brand or model (no Mercedes, BMW, Audi, Porsche, Range Rover, generic SUV) — only the ${car}. ` +
-    "PEOPLE: ONLY the person from image 1 is in the car. NO other people anywhere — no passenger, nobody in the back seats, no faces in the windows. " +
-    "HANDS: exactly two hands — one arm is stretched forward toward the camera holding the phone (phone out of frame); " +
-    "the other hand rests on the lap or thigh, low and relaxed. " +
-    "No hand on the steering wheel, never both hands gripping the wheel, no hand inside or through the steering wheel, no extra hands or fingers. " +
-    "DOORS: all doors are CLOSED. " +
+    "ONLY this person in the car. Exactly two hands: one arm reaching forward holding the phone, the other hand relaxed on the lap; no hand on the steering wheel. " +
+    "All doors closed. Left-hand drive (France): the person sits in the driver seat. " +
     SEAT_MATERIALS_RULE +
-    "SEAT SIDE: left-hand drive as sold in France — the person sits in the DRIVER seat; the passenger side has no steering wheel; the empty passenger seat may show beside them. " +
-    "The cabin is the correct way round: no mirrored interior, no rear-view mirror behind the person. " +
-    "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no beauty filter, no readable gibberish text. " +
+    "REALISM: natural skin pores, real hair, sharp eyes, no plastic skin. " +
     `User request: ${user}`
   );
 }
@@ -4695,14 +4675,14 @@ function buildRealisticVehicleScenePrompt(userPrompt) {
       SEAT_MATERIALS_RULE;
   } else if (scene.type === "helicopter") {
     shot =
-      "SHOT: a front-camera selfie at arm's length taken by the person seated INSIDE the helicopter cabin, camera facing the person. " +
-      "The person sits in a cabin seat with the seat harness on, aviation headset on the head or around the neck; " +
-      "behind and beside them the curved cabin windows show sky and the city or landscape far below. " +
-      "Exactly one coherent cabin, no duplicated controls, realistic proportions. ";
+      "SHOT — real selfie: the person sits in the pilot seat INSIDE the helicopter, wearing a real aviation headset over the ears (padded ear cups, headband, boom microphone in front of the mouth) and the seat harness. " +
+      "One arm stretched forward holds the phone in front of their face (phone never visible); the other hand on the cyclic stick or the knee. " +
+      "The camera sees the person from the front, face close and large; behind and beside them the curved side window shows the real landscape far below in natural daylight. " +
+      "Only a small part of the instrument panel at a lower corner, real avionics, no readable fake text. NOT a staged pilot portrait, NOT CGI. ";
   } else if (scene.type === "jet") {
     shot =
-      "SHOT: a front-camera selfie at arm's length taken by the person seated in a leather seat INSIDE the private jet cabin, camera facing the person. " +
-      "Behind them: oval windows with sky or clouds, wood and leather cabin trim, realistic cabin width and ceiling height. ";
+      "SHOT — real selfie: the person sits in a leather seat INSIDE the private jet cabin; one arm stretched forward holds the phone in front of their face (phone never visible). " +
+      "The camera sees the person from the front; behind them oval windows with sky or clouds, wood and leather trim, realistic cabin width and ceiling height. ";
   } else {
     shot =
       "SHOT: a casual phone photo ON the boat — the person sits or lies on the deck or sun pad exactly as requested (sunbathing if asked), " +
@@ -4711,15 +4691,23 @@ function buildRealisticVehicleScenePrompt(userPrompt) {
   }
 
   return (
-    `NEW PHOTO — REALISTIC SMARTPHONE PHOTO WITH A ${generic.toUpperCase()} (absolute priority). ` +
+    `${(named || generic).toUpperCase()} — REALISTIC SMARTPHONE PHOTO (absolute priority). VEHICLE: EXACTLY ${vehicle}; never another brand, model or vehicle type. ` +
     "Do NOT keep the camera angle, framing or composition of image 1: create a NEW photo with the composition described here. " +
     "Use image 1 ONLY for the person's identity: exact face, hair, beard, skin tone and body; keep their clothes unless the user asks for another outfit. " +
     shot +
-    `VEHICLE LOCK: the vehicle is EXACTLY ${vehicle}, authentic design inside and out; never another brand, model or vehicle type. ` +
     "PEOPLE: only the person from image 1 unless the user asks for other people. " +
     REAL_PHONE_LOOK +
     "REALISM: natural skin pores and micro-imperfections, real hair, sharp eyes, no plastic skin, no readable gibberish text. " +
     `User request: ${user}`
+  );
+}
+
+/** Demandes véhicule gérées par nos parcours dédiés : pas d'enrichissement LLM (il perdait le nom du modèle). */
+function isVehicleScenePrompt(userPrompt) {
+  return (
+    isTwoPeopleInCarPrompt(userPrompt, 2) ||
+    isDriverInNamedCarPrompt(userPrompt, 1) ||
+    isRealisticVehicleScenePrompt(userPrompt, 1)
   );
 }
 
@@ -5681,6 +5669,8 @@ module.exports = {
   VEHICLE_SCREENS_RULE,
   detectVehicleScene,
   isRealisticVehicleScenePrompt,
+  isDriverInNamedCarPrompt,
+  isVehicleScenePrompt,
   buildRealisticVehicleScenePrompt,
   DUBAI_CROWD_CLARIFIER,
   SINGLE_CAMERA_INCAR_CLARIFIER,
