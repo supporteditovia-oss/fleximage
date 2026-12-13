@@ -2623,6 +2623,44 @@ function vehicleWrongModelForbiddenHint(prompt) {
   );
 }
 
+/**
+ * Concrete factory visual anchors per model. The GEN LOCK only repeats the label
+ * ("Lamborghini Urus ONLY") — with no concrete cue the image model defaults to the
+ * nearest cousin it knows (Urus → Audi MLB cabin, missing bull badge). These dense
+ * anchors give the model real pixels to lock onto so the named car stays the named car.
+ */
+// Positive cues ONLY — brand-correct details the model CAN draw. Never name another
+// brand (even to forbid it: the model draws the token) and never say "screen/cluster"
+// (it paints broken UI). The correct badge on the wheel is what stops Urus → Audi.
+const VEHICLE_BRAND_ANCHORS = [
+  {
+    id: "urus",
+    match: /\burus\b/,
+    anchor:
+      "MODEL ANCHOR — authentic Lamborghini Urus: the gold raging-bull shield badge centred on a flat-bottom hexagonal steering wheel; two anodised aviation-style Tamburo levers on the centre console; the red flip-up jet-fighter cover over the engine-start button; hexagonal air vents; diamond-quilted Q-citura leather with contrast stitching; carbon-fibre and Alcantara trim; Y-shaped LED headlights and taillights; quad exhaust; URUS lettering on the tailgate; raging-bull badge on nose and tailgate.",
+  },
+  {
+    id: "lambo-super",
+    match: /\b(aventador|svj|svg|huracan|huracán|revuelto|lamborghini|lambo)\b/,
+    anchor:
+      "MODEL ANCHOR — authentic Lamborghini supercar (Aventador SVJ / Huracán / Revuelto): scissor doors; flat-bottom hexagonal steering wheel carrying the raging-bull shield badge; the red flip-up jet-fighter cover over the engine-start button; visible carbon monocoque sills; Alcantara and carbon trim with Y-shaped stitching; large rear wing; Y-shaped LED daytime lights; high central hexagonal exhaust tips; raging-bull badge and model script on the engine cover.",
+  },
+  {
+    id: "ferrari",
+    match: /\b(ferrari|purosangue|sf90|812|488|f8|roma|296)\b/,
+    anchor:
+      "MODEL ANCHOR — authentic Ferrari: the prancing-horse shield badge on the nose, the wheel caps and the flat-bottom steering wheel; the red manettino rotary dial on the wheel; metal F1 shift paddles; model-correct headlights and round taillights; red or tan leather with contrast stitching.",
+  },
+];
+
+function vehicleBrandAnchorHint(prompt) {
+  const spec = parseVehicleSpec(prompt);
+  if (!spec) return "";
+  const text = normalizeVehicleLanguageAliases(normalizePromptText(prompt));
+  const entry = VEHICLE_BRAND_ANCHORS.find((e) => e.match.test(text));
+  return entry ? ` (${entry.anchor.trim()})` : "";
+}
+
 /** Prepended on vehicle body-swap — survives MAX_FINAL_PROMPT truncation. */
 const VEHICLE_DECAL_FRONT_LOCK =
   "EMPTY CAR STAYS EMPTY — no invented driver/arm. PRISTINE body default — no invented A/L stickers. BACKGROUND FROZEN outside car mask. ";
@@ -3830,6 +3868,12 @@ function sanitizeUserPrompt(prompt) {
   }
 
   if (namedVehicle && !lifestyleRequest) {
+    // Front-load concrete per-model anchor + forbidden-brand guard so the driver-seat /
+    // cockpit paths (not only exterior replace) stop collapsing Urus → Audi cousin cabin.
+    const brandAnchor = vehicleBrandAnchorHint(prompt);
+    if (brandAnchor && !/MODEL ANCHOR/i.test(cleaned)) {
+      cleaned = `${brandAnchor}${cleaned}`;
+    }
     const genHint = vehicleIdentityHint(prompt);
     if (genHint && !/GEN LOCK:/i.test(cleaned)) {
       cleaned = `${cleaned}${genHint}`;
@@ -4469,11 +4513,13 @@ function buildTwoPeopleInCarPrompt(userPrompt, options = {}) {
   const refs = Math.max(2, Number(options.referenceImageCount) || 2);
   const spec = parseVehicleSpec(userPrompt);
   const car = (spec && spec.label) || "the exact car named by the user";
+  const anchor = vehicleBrandAnchorHint(userPrompt);
   const user = String(userPrompt || "").trim().slice(0, 300);
   // Court et nom de la voiture en tête : OneShot coupe le prompt à 3000 caractères.
   return (
     `${car.toUpperCase()} — REAL SELFIE OF TWO PEOPLE INSIDE A ${car}. ` +
     `CAR (most important): EXACTLY a ${car}, with its own seats, headrests, stitching, door panels and steering wheel; never another brand or model. ` +
+    (anchor ? `${anchor.trim()} ` : "") +
     "NEW PHOTO: do not keep the composition of the source photos. BOTH person A AND person B are in the photo: image 1 = person A, image 2 = person B; keep each exact face, hair, beard, skin tone and age; never swap, merge or duplicate them. Exactly TWO people. " +
     `${refs > 2 ? "Images after the 2nd are car references only, never people. " : ""}` +
     "Person A sits in the driver seat (left-hand drive) and holds the phone; person B sits in the passenger seat beside A, a little further from the lens, smiling. Both faces clearly visible. " +
@@ -4569,12 +4615,14 @@ function buildDriverInNamedCarPrompt(userPrompt, options = {}) {
   void options;
   const spec = parseVehicleSpec(userPrompt);
   const car = (spec && spec.label) || "the named car";
+  const anchor = vehicleBrandAnchorHint(userPrompt);
   const user = String(userPrompt || "").trim().slice(0, 300);
   // Court et nom de la voiture en tête : OneShot coupe le prompt à 3000 caractères
   // (avant : le nom tombait au-delà de la coupe → Mercedes / Rolls-Royce au hasard).
   return (
     `${car.toUpperCase()} — REAL SELFIE OF THE PERSON IN THE DRIVER SEAT OF A ${car}. ` +
     `CAR (most important): EXACTLY a ${car}, with the ${car}'s own seats, headrests, stitching, door panels and steering wheel; never another brand or model. ` +
+    (anchor ? `${anchor.trim()} ` : "") +
     "NEW PHOTO: do NOT keep the camera angle or composition of image 1; use image 1 only for the person's face, hair, beard, skin tone, body and clothes. " +
     CAR_SELFIE_SHOT +
     "ONLY this person in the car. Exactly two hands: one arm reaching forward holding the phone, the other hand relaxed on the lap; no hand on the steering wheel. " +
